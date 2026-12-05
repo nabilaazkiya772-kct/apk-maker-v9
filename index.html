@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APK MAKER V9 CYBER PRO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#070b16;color:#eaf5ff;font-family:Arial}
+header{padding:22px;background:#101a32;border-bottom:2px solid #20dfff}
+h1{color:#28ddff;font-size:22px;margin:0}
+header p{color:#91a9c9;font-size:11px}
+main{padding:14px;max-width:850px;margin:auto}
+.card{background:#111c32;border:1px solid #294568;border-radius:15px;padding:16px;margin-bottom:14px}
+h2{font-size:15px;color:#35e6ff}
+button{padding:12px;border:0;border-radius:9px;background:linear-gradient(90deg,#20dfff,#9060ff);font-weight:bold;margin:4px;color:#07101c}
+.secondary{background:#243553;color:white}
+input,textarea,select{width:100%;padding:12px;background:#080f20;color:white;border:1px solid #345477;border-radius:9px;margin:7px 0 12px}
+textarea{min-height:170px;font-family:monospace}
+iframe{width:100%;height:260px;background:white;border:1px solid #345477;border-radius:9px}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat div{background:#0a1428;padding:14px;border-radius:10px}
+small{color:#9bb0ce}
+</style>
+</head>
+<body>
+<header>
+<h1>⚡ APK MAKER V9</h1>
+<p>CYBER PRO • ANDROID WEBVIEW BUILDER</p>
+</header>
+<main>
+<section class="card">
+<h2>◈ DASHBOARD</h2>
+<div class="stat">
+<div><small>PROJECT</small><br><b id="count">01</b></div>
+<div><small>BUILD SYSTEM</small><br><b>WEBVIEW</b></div>
+</div>
+<p><small>AI APP MAKER • HTML • CSS • JAVASCRIPT</small></p>
+</section>
+
+<section class="card">
+<h2>◈ CREATE NEW APP</h2>
+<label>Nama aplikasi</label>
+<input id="appname" value="Aplikasi Baru">
+<label>Package ID</label>
+<input id="package" value="com.cyber.aplikasi">
+<label>Jenis proyek</label>
+<select id="type">
+<option>HTML Web App</option>
+<option>CSS + JavaScript</option>
+<option>Android WebView</option>
+</select>
+<button onclick="newProject()">BUAT PROYEK</button>
+</section>
+
+<section class="card">
+<h2>◈ AI APP GENERATOR</h2>
+<textarea id="prompt" placeholder="Jelaskan aplikasi yang ingin dibuat..."></textarea>
+<button onclick="aiGenerate()">GENERATE AI</button>
+<p id="aiStatus"><small>AI server belum terhubung.</small></p>
+<label>Endpoint server AI</label>
+<input id="endpoint" placeholder="http://127.0.0.1:8000/generate">
+</section>
+
+<section class="card">
+<h2>◈ CODE EDITOR</h2>
+<textarea id="editor" spellcheck="false"><!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{background:#10182b;color:white;text-align:center;font-family:Arial;padding:30px}
+button{background:#25dfff;padding:12px;border:0;border-radius:8px}
+</style>
+</head>
+<body>
+<h1>APLIKASI SAYA</h1>
+<p>Proyek WebView pertama saya!</p>
+<button onclick="alert('Berhasil!')">MULAI</button>
+</body>
+</html></textarea>
+<button onclick="preview()">LIVE PREVIEW</button>
+<button class="secondary" onclick="downloadHTML()">DOWNLOAD HTML</button>
+<button class="secondary" onclick="document.getElementById('file').click()">IMPORT HTML</button>
+<input id="file" type="file" accept=".html,.htm" hidden onchange="importHTML(event)">
+</section>
+
+<section class="card">
+<h2>◈ LIVE PREVIEW</h2>
+<iframe id="preview" sandbox="allow-scripts"></iframe>
+</section>
+
+<section class="card">
+<h2>◈ WEBVIEW BUILD CENTER</h2>
+<p><small>Siapkan proyek HTML untuk dibungkus ke aplikasi Android WebView.</small></p>
+<button onclick="downloadProject()">EXPORT WEBVIEW PROJECT</button>
+<p id="buildStatus"><small>Status: Belum dikompilasi menjadi APK.</small></p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function preview(){$("preview").srcdoc=$("editor").value}
+function newProject(){
+ $("editor").value="<!DOCTYPE html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'><title>"+$("appname").value+"</title></head><body><h1>"+$("appname").value+"</h1><p>Aplikasi baru berhasil dibuat.</p></body></html>";
+ $("count").textContent="01";
+ preview();
+}
+function downloadHTML(){
+ let b=new Blob([$ ("editor").value],{type:"text/html"});
+ let a=document.createElement("a");a.href=URL.createObjectURL(b);
+ a.download="index.html";a.click();URL.revokeObjectURL(a.href);
+}
+function importHTML(e){
+ let f=e.target.files[0];if(!f)return;
+ let r=new FileReader();r.onload=()=>{$("editor").value=r.result;preview()};r.readAsText(f);
+}
+async function aiGenerate(){
+ let prompt=$("prompt").value;
+ if(!prompt){alert("Tulis deskripsi aplikasi dahulu.");return}
+ $("aiStatus").textContent="Menghubungi server AI...";
+ try{
+ let r=await fetch($("endpoint").value,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,app_name:$("appname").value})});
+ if(!r.ok)throw Error("HTTP "+r.status);
+ let d=await r.json();$("editor").value=d.code||d.text;
+ preview();$("aiStatus").textContent="Kode AI berhasil diterima.";
+ }catch(e){$("aiStatus").textContent="Server AI belum terhubung: "+e.message}
+}
+function downloadProject(){
+ let html=$("editor").value;
+ let name=$("appname").value||"Aplikasi";
+ let blob=new Blob([html],{type:"text/html"});
+ let a=document.createElement("a");a.href=URL.createObjectURL(blob);
+ a.download="index.html";a.click();URL.revokeObjectURL(a.href);
+ $("buildStatus").textContent="HTML diekspor. APK masih memerlukan proses Android SDK dan Gradle.";
+}
+preview();
+</script>
+</body>
+</html>
